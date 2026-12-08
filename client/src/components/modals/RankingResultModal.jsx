@@ -10,10 +10,9 @@
 // participante, partido publicado y 'scheduled', temporada activa, marcador
 // válido y súper tie break obligatorio con 1-1.
 import { useMemo, useState } from "react";
-import { Alert, Checkbox, Divider, Flex, InputNumber, Modal, Typography } from "antd";
+import { Alert, Checkbox, Divider, Flex, InputNumber, Modal, Typography, theme } from "antd";
 import { toast } from "react-toastify";
 import { submitRankingResult } from "../../actions/ranking";
-import { BRAND } from "../../helpers/seasonConsants.js";
 
 const { Text } = Typography;
 
@@ -46,18 +45,17 @@ const getErrorMessage = (error, fallback) => {
 
 const EMPTY_SCORE = { s1Me: null, s1Opp: null, s2Me: null, s2Opp: null, stbMe: null, stbOpp: null };
 
-const ScoreRow = ({ label, me, opp, onMe, onOpp, max, disabled }) => (
-    <Flex align="center" justify="space-between" gap={12}>
-        <Text strong style={{ color: BRAND.navy, minWidth: 110 }}>{label}</Text>
-        <Flex align="center" gap={8}>
-            <InputNumber min={0} max={max} precision={0} value={me} onChange={onMe} disabled={disabled} style={{ width: 64 }} inputMode="numeric" />
-            <Text type="secondary">-</Text>
-            <InputNumber min={0} max={max} precision={0} value={opp} onChange={onOpp} disabled={disabled} style={{ width: 64 }} inputMode="numeric" />
-        </Flex>
-    </Flex>
+const ScoreInput = ({ value, onChange, max = 7, disabled, label }) => (
+    <InputNumber min={0} max={max} precision={0} value={value}
+        onChange={onChange} disabled={disabled} inputMode="numeric"
+        controls={false} placeholder="–" aria-label={label}
+        style={{ width: "100%" }}
+        styles={{ input: { textAlign: "center", fontSize: 16, fontWeight: 600 } }}
+    />
 );
 
 const RankingResultModal = ({ open, match, onClose, onSubmitted }) => {
+    const { token } = theme.useToken();
     const [score, setScore] = useState(EMPTY_SCORE);
     const [confirmed, setConfirmed] = useState(false);
     const [submitting, setSubmitting] = useState(false);
@@ -142,18 +140,26 @@ const RankingResultModal = ({ open, match, onClose, onSubmitted }) => {
             destroyOnHidden
         >
             <Flex vertical gap={12}>
-                <Flex justify="flex-end" gap={8} style={{ paddingRight: 4 }}>
-                    <Text type="secondary" style={{ width: 64, textAlign: "center", fontSize: 12 }}>You</Text>
-                    <Text type="secondary" style={{ width: 8 }} />
-                    <Text type="secondary" ellipsis style={{ width: 64, textAlign: "center", fontSize: 12 }}>{opponentName}</Text>
-                </Flex>
-
-                <ScoreRow label="Set 1" me={score.s1Me} opp={score.s1Opp} onMe={set("s1Me")} onOpp={set("s1Opp")} max={7} disabled={submitting} />
-                <ScoreRow label="Set 2" me={score.s2Me} opp={score.s2Opp} onMe={set("s2Me")} onOpp={set("s2Opp")} max={7} disabled={submitting} />
-
-                {needsStb && (
-                    <ScoreRow label="Super tie break" me={score.stbMe} opp={score.stbOpp} onMe={set("stbMe")} onOpp={set("stbOpp")} max={99} disabled={submitting} />
-                )}
+                <div style={{ border: "1px solid " + token.colorBorderSecondary, borderRadius: token.borderRadiusLG, overflow: "hidden" }}>
+                    <div style={{ display: "grid", gridTemplateColumns: needsStb ? "minmax(0, 1fr) repeat(3, 54px)" : "minmax(0, 1fr) repeat(2, 54px)", alignItems: "center", gap: 8, padding: 12, background: token.colorFillQuaternary }}>
+                        <Text type="secondary" strong>Player</Text>
+                        {["Set 1", "Set 2", ...(needsStb ? ["STB"] : [])].map(label => (
+                            <Text key={label} type="secondary" strong style={{ textAlign: "center", fontSize: 12 }}>{label}</Text>
+                        ))}
+                    </div>
+                    {[{ key: "Me", name: "You", isMe: true }, { key: "Opp", name: opponentName, isMe: false }].map(player => (
+                        <div key={player.key} style={{ display: "grid", gridTemplateColumns: needsStb ? "minmax(0, 1fr) repeat(3, 54px)" : "minmax(0, 1fr) repeat(2, 54px)", alignItems: "center", gap: 8, padding: 12, borderTop: "1px solid " + token.colorBorderSecondary, background: player.isMe ? token.colorPrimaryBg : token.colorBgContainer }}>
+                            <Flex vertical gap={2} style={{ minWidth: 0 }}>
+                                <Text strong style={{ overflowWrap: "anywhere", color: player.isMe ? token.colorPrimary : token.colorText }}>{player.name}</Text>
+                                <Text type="secondary" style={{ fontSize: 11 }}>{player.isMe ? "Your score" : "Opponent"}</Text>
+                            </Flex>
+                            <ScoreInput label={player.name + " Set 1"} value={score["s1" + player.key]} onChange={set("s1" + player.key)} disabled={submitting} />
+                            <ScoreInput label={player.name + " Set 2"} value={score["s2" + player.key]} onChange={set("s2" + player.key)} disabled={submitting} />
+                            {needsStb && <ScoreInput label={player.name + " Super tie-break"} value={score["stb" + player.key]} onChange={set("stb" + player.key)} max={99} disabled={submitting} />}
+                        </div>
+                    ))}
+                </div>
+                {needsStb && <Alert type="info" showIcon title="Super tie-break required" description="First to 10 points with a minimum advantage of 2 points." />}
 
                 {error && <Alert type="error" showIcon title={error} />}
 
