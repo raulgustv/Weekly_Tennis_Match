@@ -52,7 +52,7 @@ export const PENALTY_CATEGORIES = [
 export const PENALTY_SCALE = [
     { points: 3, text: "2-round suspension" },
     { points: 4, text: "3-round suspension" },
-    { points: 5, text: "Removed from the ranking this season (2-year suspension in the rules)" },
+    { points: 5, text: "Full ranking suspension (possible application ban)" },
 ];
 
 export const SERIOUS_CONDUCT_NOTE =
