@@ -90,7 +90,7 @@ const RankedUser = ({ user, isMobile, loadUser }) => {
             </Col>
 
             <Col xs={24}>
-                <Card title="Ranking rules">
+                <Card>
                     <RankingRulesSummary />
                 </Card>
             </Col>
