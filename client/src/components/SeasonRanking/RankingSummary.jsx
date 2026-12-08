@@ -1,115 +1,88 @@
-// NUEVO ARCHIVO: client/src/components/ranking/RankingRulesSummary.jsx
-// Resumen del "MTC Ranking Reglamento" (v1) que el jugador acepta al registrarse.
-// Si cambia el reglamento: actualizar este texto Y subir RANKING_RULES_VERSION
-// en server/controller/ranking.js, para que quede registrado qué versión aceptó cada uno.
+import { useState } from "react";
+import { Alert, Avatar, Button, Card, Col, Collapse, Divider, Flex, Row, Table, Tag, Typography, theme } from "antd";
+import { BookOutlined, TeamOutlined, SafetyCertificateOutlined, CheckCircleOutlined, TrophyOutlined, ClockCircleOutlined, TableOutlined, CalendarOutlined, UserDeleteOutlined, LineChartOutlined, SwapOutlined, HeartOutlined, WarningOutlined, AuditOutlined, MailOutlined } from "@ant-design/icons";
+import RankingRulesDownload from "../Ranking/RankingRulesDownload";
+import { RULES_VERSION, RULES_UPDATED, sections, criteria, scores } from "../../helpers/rankingRules";
 
-import { Collapse, Typography } from "antd";
-
-const { Paragraph } = Typography;
-
-const sections = [
-    {
-        key: "eligibility",
-        label: "Player eligibility",
-        items: [
-            "You must register with valid information and a verified account.",
-            "You must be at least 18 years old.",
-            "Each player may hold only one active ranking.",
-            "You agree to the MTC community guidelines.",
-        ],
-    },
-    {
-        key: "validity",
-        label: "Match validity & results",
-        items: [
-            "A match counts once the round is published and both players agree to play.",
-            "Results must be submitted before the round closes (every other Sunday at 21:00, Madrid time). No exceptions.",
-            "At least one of the two players must submit the result.",
-            "If no result is submitted before the round closes, the match is resolved by the administration and both players receive 1 penalty point. The administration's decision cannot be disputed.",
-            "Incorrect or fraudulent results may lead to suspension.",
-        ],
-    },
-    {
-        key: "format",
-        label: "Match format",
-        items: [
-            "Best of 2 sets. A set is won at 6 games with a 2-game difference; at 7-7 a tie break to 7 is played (2-point difference).",
-            "Optional: if the sets are tied 1-1, the deciding set can be a super tie break to 10 (2-point difference).",
-            "Alternative formats require the agreement of both players.",
-        ],
-    },
-    {
-        key: "scheduling",
-        label: "Scheduling & cancellations",
-        items: [
-            "Players are fully responsible for scheduling their matches.",
-            "A no-show loses the match and receives 1 penalty point.",
-            "Cancellations must be communicated at least 24 hours in advance. Repeated last-minute cancellations may result in a penalty point.",
-            "If weather prevents play, players must coordinate rescheduling with the sports center.",
-        ],
-    },
-    {
-        key: "calculation",
-        label: "Ranking calculation",
-        items: [
-            "The ranking is updated when the next round is generated.",
-            "An internal rating system is used to create balanced matches.",
-            "Your NTRP level is adjusted by an algorithm based on your ranking match results. It takes into account the score (a narrow win is not the same as a dominant one) and the NTRP difference between you and your opponent (beating a higher-rated player counts for more than beating a lower-rated one, and the reverse for a loss).",
-            "Adjustments are gradual: a single match can only move your level by a small amount. Walkovers and no-shows do not affect your NTRP.",
-            "Retiring from the ranking means losing your ranking position.",
-            "New and returning players start at the last ranking position.",
-        ],
-    },
-    {
-        key: "howItWorks",
-        label: "How your position changes",
-        items: [
-            "Your position is based on an internal rating that changes with your match results, not on your number of wins. Players with fewer wins can rank higher if they beat stronger opponents.",
-            "After every match, the winner gains rating points and the loser loses the same amount.",
-            "How much changes depends on two factors: who you played and how you played. Beating a higher-ranked player earns more than beating a lower-ranked one, and losing to a lower-ranked player costs more than losing to a higher-ranked one. A dominant score moves your rating more than a close one.",
-            "Positions are never swapped automatically. When you beat a higher-ranked player you move up as far as your new rating allows, which may or may not be enough to overtake them.",
-            "Example: the #5 player beats the #1 player. It is an unexpected result, so #5 gains a lot and #1 loses the same amount. If their ratings were close, #5 may take the top spot. If #1 was far ahead, #5 will climb several positions but may still end up below #1.",
-        ],
-    },
-    {
-        key: "penalties",
-        label: "Code of conduct & penalties",
-        items: [
-            "Treat every player with respect. Racism, discrimination or harassment result in immediate suspension.",
-            "Penalty points can be issued for no-shows, late cancellations, avoiding result reporting, verbal abuse, aggressive behaviour or cheating.",
-            "3 points: 2-round suspension. 4 points: 3-round suspension. 5 points: 2-year suspension.",
-            "Suspended players lose their ranking position. Penalty points expire after 6 months.",
-            "Admins may issue penalty points or suspensions for conduct not listed here that harms the fairness of the ranking.",
-        ],
-    },
+const { Text, Title, Paragraph } = Typography;
+const icons = { eligibility: TeamOutlined, health: SafetyCertificateOutlined, validity: CheckCircleOutlined, format: TrophyOutlined, timed: ClockCircleOutlined, score: TableOutlined, scheduling: CalendarOutlined, withdrawal: UserDeleteOutlined, calculation: LineChartOutlined, howItWorks: SwapOutlined, conduct: HeartOutlined, penalties: WarningOutlined, governance: AuditOutlined, contact: MailOutlined };
+const highlights = [["24h", "Cancellation notice", CalendarOutlined], ["±0.15", "Max. NTRP adjustment", LineChartOutlined], ["18+", "Minimum age", TeamOutlined], ["6 months", "Penalty points expiry", ClockCircleOutlined]];
+const columns = [
+    { title: "Actual score", dataIndex: "actual", width: 150 },
+    { title: "Winner", dataIndex: "winner", width: 90, render: value => <Tag color={value === "A" ? "blue" : "purple"}>Player {value}</Tag> },
+    { title: "Resolution", dataIndex: "criterion", width: 150, filters: [...new Set(scores.map(s => s.criterion))].map(value => ({ text: value, value })), onFilter: (value, record) => record.criterion === value },
+    { title: "Score to register", dataIndex: "submitted", width: 180, render: value => <Text strong type="success">{value}</Text> },
 ];
 
 const RankingSummary = () => {
+    const { token } = theme.useToken();
+    const [activeKeys, setActiveKeys] = useState([]);
+    const allExpanded = activeKeys.length === sections.length;
+    const iconStyle = { background: token.colorPrimaryBg, color: token.colorPrimary, flexShrink: 0 };
     return (
-        <>
-            <Paragraph type="secondary" style={{ marginBottom: 12 }}>
-                The MTC Ranking exists to bring people together through tennis. Please read the
-                rules below before registering — by registering you agree to follow them.
-            </Paragraph>
-
-            <Collapse
-                size="small"
-                items={sections.map((section) => ({
-                    key: section.key,
-                    label: section.label,
-                    children: (
-                        <ul style={{ margin: 0, paddingLeft: 18 }}>
-                            {section.items.map((text) => (
-                                <li key={text} style={{ marginBottom: 6 }}>
-                                    {text}
-                                </li>
-                            ))}
-                        </ul>
-                    ),
-                }))}
+        <Flex vertical gap={20} style={{ minWidth: 0 }}>
+            <Flex align="center" gap={12}>
+                <Avatar shape="square" size={48} icon={<BookOutlined />} style={iconStyle} />
+                <Flex vertical gap={2} style={{ flex: 1, minWidth: 0 }}>
+                    <Title level={4} style={{ margin: 0 }}>Ranking rules</Title>
+                    <Text type="secondary">Madrid Tennis Community</Text>
+                </Flex>
+                <Tag color="blue" style={{ margin: 0 }}>v{RULES_VERSION}</Tag>
+            </Flex>
+            <Flex vertical gap={6}>
+                <Text type="secondary" style={{ fontSize: 12 }}>Last updated: {RULES_UPDATED}</Text>
+                <Paragraph style={{ margin: 0 }}>Everything you need to know about participating in the MTC Ranking. Play fair, respect your opponents and enjoy the game. By registering, you agree to the official rules.</Paragraph>
+            </Flex>
+            <Row gutter={[12, 12]}>
+                {highlights.map(([value, label, Icon]) => (
+                    <Col key={label} xs={12} lg={6}>
+                        <Card size="small" style={{ height: "100%" }} styles={{ body: { padding: 14 } }}>
+                            <Flex vertical gap={6}>
+                                <Icon style={{ color: token.colorPrimary, fontSize: 18 }} />
+                                <Title level={4} style={{ margin: 0 }}>{value}</Title>
+                                <Text type="secondary" style={{ fontSize: 12 }}>{label}</Text>
+                            </Flex>
+                        </Card>
+                    </Col>
+                ))}
+            </Row>
+            <Flex align="center" justify="space-between" wrap="wrap" gap={8}>
+                <Text strong>Rules &amp; guidelines</Text>
+                <Button type="text" size="small" onClick={() => setActiveKeys(allExpanded ? [] : sections.map(s => s.key))}>{allExpanded ? "Collapse all" : "Expand all"}</Button>
+            </Flex>
+            <Collapse ghost activeKey={activeKeys} onChange={keys => setActiveKeys(Array.isArray(keys) ? keys : [keys])} expandIconPlacement="end"
+                items={sections.map(section => {
+                    const Icon = icons[section.key];
+                    return {
+                        key: section.key,
+                        style: { marginBottom: 10, border: "1px solid " + token.colorBorderSecondary, borderRadius: token.borderRadiusLG, background: token.colorBgContainer, overflow: "hidden" },
+                        styles: { header: { padding: 12, alignItems: "center" }, body: { padding: 16, borderTop: "1px solid " + token.colorBorderSecondary } },
+                        label: <Flex align="center" gap={12} style={{ minWidth: 0 }}><Avatar shape="square" size={38} icon={<Icon />} style={iconStyle} /><Flex vertical gap={2} style={{ minWidth: 0 }}><Text strong>{section.label}</Text><Text type="secondary" style={{ fontSize: 12 }}>{section.description}</Text></Flex></Flex>,
+                        children: <Flex vertical gap={16} style={{ minWidth: 0 }}>
+                            {section.key === "timed" && <>
+                                <Alert type="info" showIcon title="Court time has expired" description="Apply these criteria in strict order. Stop as soon as a winner is determined." />
+                                {criteria.map(([title, description], index) => <Flex key={title} align="start" gap={12}><Avatar size={30} style={iconStyle}>{index + 1}</Avatar><Flex vertical gap={4} style={{ flex: 1 }}><Text strong>{title}</Text><Text>{description}</Text></Flex></Flex>)}
+                            </>}
+                            {section.key === "penalties" && [[3, "2-round suspension", "gold"], [4, "3-round suspension", "orange"], [5, "Full suspension (possible application ban)", "red"]].map(([points, duration, color]) => <Card key={points} size="small"><Flex align="center" gap={12}><Tag color={color}>{points} points</Tag><Text strong>{duration}</Text></Flex></Card>)}
+                            {section.items.map(text => <Flex key={text} align="start" gap={10}><CheckCircleOutlined style={{ color: token.colorSuccess, marginTop: 4, flexShrink: 0 }} /><Text style={{ lineHeight: 1.7 }}>{text}</Text></Flex>)}
+                            {section.key === "score" && <>
+                                <Alert type="warning" showIcon title="Administrative scores" description="These scores may differ from actual scores and affect NTRP." />
+                                <Table size="small" columns={columns} dataSource={scores} rowKey="key" scroll={{ x: 570 }} pagination={{ pageSize: 5, size: "small", showSizeChanger: false, responsive: true }} />
+                                <Text type="secondary">STB = Super tie-break. All scores are from Player A's perspective.</Text>
+                            </>}
+                            {section.key === "contact" && <Button icon={<MailOutlined />} href="mailto:madridtenniscommunity@gmail.com" block>Contact administration</Button>}
+                        </Flex>,
+                    };
+                })}
             />
-        </>
+            <Divider style={{ margin: 0 }} />
+            <RankingRulesDownload label="Download full rules (PDF)" block />
+            <Text type="secondary" style={{ textAlign: "center", fontSize: 12 }}>The official rulebook takes precedence over this summary.</Text>
+            <div style={{ background: token.colorFillQuaternary, borderRadius: token.borderRadiusLG, padding: 16, textAlign: "center" }}>
+                <HeartOutlined style={{ color: token.colorPrimary, fontSize: 22, marginBottom: 8 }} />
+                <Paragraph style={{ margin: 0 }}>Tennis should always be a source of joy. Compete with integrity, respect your opponents and enjoy the game.</Paragraph>
+            </div>
+        </Flex>
     );
 };
-
 export default RankingSummary;
