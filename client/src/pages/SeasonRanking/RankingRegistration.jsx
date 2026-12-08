@@ -1,7 +1,7 @@
     import RankingHeader from '../../components/SeasonRanking/RankingHeader'
     import { useAuth } from '../../context'
     import RankedUser from '../../components/SeasonRanking/RankedUser'
-    import { Button, Dropdown, Grid, Tabs } from 'antd' // [CAMBIO] añadido Tabs (pestañas para jugadores inscritos)
+    import { Button, Flex, Grid, Tabs, theme } from 'antd' // [CAMBIO] añadido Tabs (pestañas para jugadores inscritos)
     import RankRegisterForm from '../../components/SeasonRanking/RankRegisterForm'
     // CHANGE (NUEVO): aviso para jugadores expulsados del ranking por un admin
     import RankingRemovedNotice from '../../components/SeasonRanking/RankingRemovedNotice'
@@ -15,11 +15,66 @@
     //import RankingConstruction from './RankingConstruction'
     import RankingRegisteredPlayers from '../../components/RankingUser/RankingRegisteredPlayers'
 import RankingRulesDownload from '../../components/Ranking/RankingRulesDownload'
-import { useState } from 'react'
-import { RightOutlined } from '@ant-design/icons'
+import { useEffect, useRef, useState } from 'react'
+import { LeftOutlined, RightOutlined } from '@ant-design/icons'
 
 
 
+
+
+// Native horizontal scrolling on mobile; desktop retains the standard Ant Design tab bar.
+const MobileRankingTabBar = ({ items, activeKey, onChange }) => {
+    const { token } = theme.useToken();
+    const scrollRef = useRef(null);
+    const [edges, setEdges] = useState({ left: false, right: false });
+    useEffect(() => {
+        const node = scrollRef.current;
+        if (!node) return;
+        const update = () => setEdges({
+            left: node.scrollLeft > 2,
+            right: node.scrollLeft + node.clientWidth < node.scrollWidth - 2,
+        });
+        update();
+        node.addEventListener('scroll', update, { passive: true });
+        const observer = new ResizeObserver(update);
+        observer.observe(node);
+        if (node.firstElementChild) observer.observe(node.firstElementChild);
+        return () => {
+            node.removeEventListener('scroll', update);
+            observer.disconnect();
+        };
+    }, []);
+    useEffect(() => {
+        const node = scrollRef.current;
+        const selected = node?.querySelector('[aria-selected="true"]');
+        if (!node || !selected) return;
+        const bounds = node.getBoundingClientRect();
+        const tab = selected.getBoundingClientRect();
+        if (tab.left < bounds.left) node.scrollBy({ left: tab.left - bounds.left, behavior: 'smooth' });
+        else if (tab.right > bounds.right) node.scrollBy({ left: tab.right - bounds.right, behavior: 'smooth' });
+    }, [activeKey]);
+    const scroll = direction => {
+        const node = scrollRef.current;
+        if (node) node.scrollBy({ left: direction * Math.max(100, node.clientWidth * 0.65), behavior: 'smooth' });
+    };
+    return (
+        <Flex align="center" gap={4} style={{ marginBottom: 16, borderBottom: '1px solid ' + token.colorBorderSecondary, minWidth: 0 }}>
+            <Button type="text" icon={<LeftOutlined />} aria-label="Scroll ranking tabs left" disabled={!edges.left} onClick={() => scroll(-1)} style={{ flexShrink: 0, display: edges.left ? undefined : 'none' }} />
+            <div ref={scrollRef} style={{ overflowX: 'auto', scrollbarWidth: 'none', minWidth: 0, flex: 1 }}>
+                <div role="tablist" aria-label="Ranking navigation" style={{ display: 'flex', width: 'max-content', gap: 20 }}>
+                    {items.map(item => (
+                        <button key={item.key} type="button" role="tab" aria-selected={activeKey === item.key}
+                            onClick={() => onChange(item.key)}
+                            style={{ whiteSpace: 'nowrap', cursor: 'pointer', fontFamily: 'inherit', fontSize: token.fontSize, padding: '12px 0', background: 'transparent', border: 0, borderBottom: '2px solid ' + (activeKey === item.key ? token.colorPrimary : 'transparent'), color: activeKey === item.key ? token.colorPrimary : token.colorText }}>
+                            {item.label}
+                        </button>
+                    ))}
+                </div>
+            </div>
+            <Button type="text" icon={<RightOutlined />} aria-label="Scroll ranking tabs right" disabled={!edges.right} onClick={() => scroll(1)} style={{ flexShrink: 0, visibility: edges.right ? 'visible' : 'hidden' }} />
+        </Flex>
+    );
+};
 
     const RankingRegistration = () => {
 
@@ -64,28 +119,15 @@ import { RightOutlined } from '@ant-design/icons'
                         <Tabs
                             activeKey={activeTab}
                             onChange={setActiveTab}
-                            tabBarExtraContent={isMobile ? {
-                                right: (
-                                    <Dropdown
-                                        trigger={['click']}
-                                        placement="bottomRight"
-                                        menu={{
-                                            selectable: true,
-                                            selectedKeys: [activeTab],
-                                            onClick: ({ key }) => setActiveTab(key),
-                                            items: [
-                                                { key: 'match', label: 'My match' },
-                                                { key: 'round-matches', label: 'Round matches' },
-                                                { key: 'standings', label: 'Standings' },
-                                                { key: 'players', label: 'Players' },
-                                                { key: 'registration', label: 'My registration' },
-                                            ],
-                                        }}
-                                    >
-                                        <Button type="text" icon={<RightOutlined />} aria-label="More ranking tabs" style={{ minWidth: 36, minHeight: 40 }} />
-                                    </Dropdown>
-                                ),
-                            } : undefined}
+                            renderTabBar={isMobile ? () => (
+                                <MobileRankingTabBar items={[
+                                    { key: 'match', label: 'My match' },
+                                    { key: 'round-matches', label: 'Round matches' },
+                                    { key: 'standings', label: 'Standings' },
+                                    { key: 'players', label: 'Players' },
+                                    { key: 'registration', label: 'My registration' },
+                                ]} activeKey={activeTab} onChange={setActiveTab} />
+                            ) : undefined}
                             size={isMobile ? 'middle' : 'large'}
                             destroyOnHidden // al volver a la pestaña se recargan los datos (resultado del rival, etc.)
                             items={[
