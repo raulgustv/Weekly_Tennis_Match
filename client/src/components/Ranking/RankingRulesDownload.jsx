@@ -12,7 +12,7 @@ import { DownloadOutlined } from "@ant-design/icons";
 // [NUEVO] Enlace verificado: abre/descarga el PDF por sí solo.
 // Los espacios van codificados como %20 (tal cual lo da Cloudinary).
 const RULES_URL =
-    "https://res.cloudinary.com/rgustv-personal/image/upload/v1794347425/Ranking%20rules/MTC%20Ranking%20Rules.pdf";
+    "https://res.cloudinary.com/rgustv-personal/image/upload/v1796731681/Ranking%20rules/vtfkfdvmo3lmo5z3ojso.pdf";
 
 const RankingRulesDownload = ({ label = "Download rules (PDF)", block = false }) => {
     return (
