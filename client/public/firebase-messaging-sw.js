@@ -16,7 +16,10 @@ const messaging = firebase.messaging();
 
 // Maneja notificaciones cuando la app está en background/cerrada
 messaging.onBackgroundMessage(function (payload) {
-  const notificationTitle = payload.notification?.title || "Weekly Tennis";
+  // Firebase already displays notification messages.
+  if (payload.notification) return;
+
+  const notificationTitle = payload.data?.title || "Weekly Tennis";
   const notificationOptions = {
     body: payload.data?.body || "",
     icon: "/tenis-logo.png", // opcional, pon el que tengas
@@ -25,7 +28,7 @@ messaging.onBackgroundMessage(function (payload) {
     }
   };
 
-  self.registration.showNotification(notificationTitle, notificationOptions);
+  return self.registration.showNotification(notificationTitle, notificationOptions);
 });
 
 // Maneja el clic en la notificación (esto es lo que te está fallando)
