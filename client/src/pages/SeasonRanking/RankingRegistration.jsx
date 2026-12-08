@@ -1,7 +1,7 @@
     import RankingHeader from '../../components/SeasonRanking/RankingHeader'
     import { useAuth } from '../../context'
     import RankedUser from '../../components/SeasonRanking/RankedUser'
-    import { Grid, Tabs } from 'antd' // [CAMBIO] añadido Tabs (pestañas para jugadores inscritos)
+    import { Button, Dropdown, Grid, Tabs } from 'antd' // [CAMBIO] añadido Tabs (pestañas para jugadores inscritos)
     import RankRegisterForm from '../../components/SeasonRanking/RankRegisterForm'
     // CHANGE (NUEVO): aviso para jugadores expulsados del ranking por un admin
     import RankingRemovedNotice from '../../components/SeasonRanking/RankingRemovedNotice'
@@ -15,6 +15,8 @@
     //import RankingConstruction from './RankingConstruction'
     import RankingRegisteredPlayers from '../../components/RankingUser/RankingRegisteredPlayers'
 import RankingRulesDownload from '../../components/Ranking/RankingRulesDownload'
+import { useState } from 'react'
+import { RightOutlined } from '@ant-design/icons'
 
 
 
@@ -26,6 +28,7 @@ import RankingRulesDownload from '../../components/Ranking/RankingRulesDownload'
         const { useBreakpoint } = Grid;
         const screens = useBreakpoint();
         const isMobile = !screens.md;
+        const [activeTab, setActiveTab] = useState('match');
 
 
         // CHANGE (NUEVO): expulsado del ranking por un admin. Tiene prioridad sobre todo lo demás:
@@ -59,7 +62,30 @@ import RankingRulesDownload from '../../components/Ranking/RankingRulesDownload'
                     // CHANGE (NUEVO): + !isRemoved
                     user?.isRanked && !isRemoved && (
                         <Tabs
-                            defaultActiveKey="match"
+                            activeKey={activeTab}
+                            onChange={setActiveTab}
+                            tabBarExtraContent={isMobile ? {
+                                right: (
+                                    <Dropdown
+                                        trigger={['click']}
+                                        placement="bottomRight"
+                                        menu={{
+                                            selectable: true,
+                                            selectedKeys: [activeTab],
+                                            onClick: ({ key }) => setActiveTab(key),
+                                            items: [
+                                                { key: 'match', label: 'My match' },
+                                                { key: 'round-matches', label: 'Round matches' },
+                                                { key: 'standings', label: 'Standings' },
+                                                { key: 'players', label: 'Players' },
+                                                { key: 'registration', label: 'My registration' },
+                                            ],
+                                        }}
+                                    >
+                                        <Button type="text" icon={<RightOutlined />} aria-label="More ranking tabs" style={{ minWidth: 36, minHeight: 40 }} />
+                                    </Dropdown>
+                                ),
+                            } : undefined}
                             size={isMobile ? 'middle' : 'large'}
                             destroyOnHidden // al volver a la pestaña se recargan los datos (resultado del rival, etc.)
                             items={[
