@@ -95,7 +95,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ]))),
       const SizedBox(height:12),
       OutlinedButton(onPressed:widget.session.authBusy?null:()async{
-        try{await openMtcLink(MtcLink.auth);}catch(e){if(mounted)tell(context,safeError(e));}
+        try{await openMtcLink(MtcLink.auth);}catch(e){if(context.mounted)tell(context,safeError(e));}
       },child:const Text('Create an account on MTC')),
       TextButton(onPressed:()=>viewTerms(context),child:const Text('Terms & community guidelines')),
     ]))))));
@@ -121,13 +121,13 @@ class _TermsGateState extends State<TermsGate> {
         CheckboxListTile(contentPadding:EdgeInsets.zero,value:checked,onChanged:busy?null:(v)=>setState(()=>checked=v==true),
           title:const Text('I have read and accept the terms and guidelines (v1).')),
         FilledButton(onPressed:checked&&!busy?()async{
-          setState(()=>busy=true);try{await widget.session.acceptTerms();}catch(e){if(mounted)tell(context,safeError(e));}
+          setState(()=>busy=true);try{await widget.session.acceptTerms();}catch(e){if(context.mounted)tell(context,safeError(e));}
           finally{if(mounted)setState(()=>busy=false);}
         }:null,child:const Text('Accept and continue')),
       ]else ...[
         const Text('A new version is available. To avoid accepting unseen terms, sign in to the website and review the current version there.'),
-        OutlinedButton(onPressed:()async{try{await openMtcLink(MtcLink.auth);}catch(e){if(mounted)tell(context,safeError(e));}},child:const Text('Open website')),
-        TextButton(onPressed:()async{try{await widget.session.reloadUser();}catch(e){if(mounted)tell(context,safeError(e));}},child:const Text('Check again')),
+        OutlinedButton(onPressed:()async{try{await openMtcLink(MtcLink.auth);}catch(e){if(context.mounted)tell(context,safeError(e));}},child:const Text('Open website')),
+        TextButton(onPressed:()async{try{await widget.session.reloadUser();}catch(e){if(context.mounted)tell(context,safeError(e));}},child:const Text('Check again')),
       ],
     ]));
 }

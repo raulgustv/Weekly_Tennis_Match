@@ -56,7 +56,7 @@ class _ProfileScreenState extends State<ProfileScreen>{
             const SizedBox(height:12),FilledButton(onPressed:busy?null:verify,child:const Text('Verify email')),
             TextButton(onPressed:busy?null:()=>run(()async{
               await widget.session.request('POST','/user/resend-verification');
-              if(mounted)tell(context,'Check your email for the verification code.');
+              if(context.mounted)tell(context,'Check your email for the verification code.');
             }),child:const Text('Send a new code')),
           ]
         ])),

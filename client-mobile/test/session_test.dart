@@ -19,7 +19,7 @@ class FakeTransport implements Transport{
     calls.add((method:method,path:path,bearer:bearer,refresh:refresh));
     if(path=='/user/login')return ApiReply(200,{'accessToken':'one.two.three'},refreshToken:secureCookie?cookie:null);
     if(path=='/user/auth')return ApiReply(200,{
-      'user':{'_id':uid,'name':'Test','isActive':true,'isVerified':true,'password':'not-retained','sessions':[]},
+      'user':{'_id':uid,'name':'Test','isActive':true,'isVerified':true,'password':'not-retained','sessions':<Object?>[]},
       'termsUpdateRequired':requiresTerms,'currentTermsVersion':'v1'});
     if(path=='/user/refresh'){
       refreshCount++;
