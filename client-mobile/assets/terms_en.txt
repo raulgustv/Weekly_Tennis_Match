@@ -1,0 +1,143 @@
+Terms and Conditions of Use – Weekly Tennis App
+
+1. Acceptance of Terms
+
+By accessing or using the Weekly Tennis application (“the App”), you agree to be legally bound by these Terms. If you do not agree, you should stop using the App immediately.
+
+2. Purpose of the App
+
+The App is a coordination tool designed to help users create, join, and manage tennis matches. It also facilitates communication and handles player queues (including backup players using FIFO logic). However, the App does not guarantee that matches will take place, that players will attend, or that the experience will meet expectations.
+
+3. User Accounts
+
+Users must provide accurate, complete, and up-to-date information. You are responsible for maintaining the confidentiality of your account and for all activity that occurs under it. Any misuse or suspicious activity should be reported immediately.
+
+4. Match Participation
+
+Joining a match does not guarantee a confirmed spot. Matches may include backup players who are invited in order (FIFO system). Users are expected to respond to invitations promptly and attend confirmed matches. Failure to do so may affect future participation.
+
+5. User Conduct
+
+Users must behave respectfully at all times. This includes avoiding harassment, abusive language, spam, or any attempt to manipulate match systems unfairly. The platform must only be used for tennis-related purposes.
+
+6. Cancellations, Late Arrivals & No-Shows
+
+If you cannot attend a match, you are responsible for cancelling in advance. Late arrivals, last-minute cancellations and no-shows are subject to the sanctions described in the “Code of Conduct & Sanctions Policy” section below.
+
+7. Data Usage & Privacy
+
+The App collects and stores user and match data to provide its services. Authentication may rely on third-party providers (e.g., Firebase). User data is not sold but is used strictly for functionality and improvement of the platform.
+
+8. Liability Disclaimer
+
+The App is only a coordination tool. We are not responsible for injuries during matches, disputes between players, or issues related to facilities, weather, or third-party services. Participation is at your own risk.
+
+9. Service Availability
+
+We do not guarantee uninterrupted service. The App may be updated, modified, or temporarily unavailable at any time without prior notice.
+
+10. Termination
+
+We reserve the right to suspend or permanently close the account of users who violate these Terms, disrupt the community, or misuse the platform. Depending on the seriousness of the case, this may happen without a prior warning.
+
+11. Changes to Terms
+
+These Terms may be updated at any time. Continued use of the App after changes implies acceptance of the updated Terms.
+
+12. Governing Law
+
+These Terms are governed by the laws of Spain. Any disputes will be handled under Spanish jurisdiction.
+
+MTC Guidelines
+
+1. Membership Access
+
+Joining the community is done by registering online through the App. By creating an account, you agree to these Terms and to the community guidelines described here.
+
+2. Tennis First
+
+This is a tennis-focused community. Messages and interactions should stay relevant to matches, players, or tennis-related activities.
+
+3. Inclusive & Respectful
+
+All players are welcome regardless of gender, nationality, or level. Respect is mandatory both on and off the court. Any offensive behavior will not be tolerated.
+
+4. Language Flexibility
+
+You are free to communicate in either English or Spanish to ensure accessibility for all members.
+
+5. Fair Play & Levels
+
+Players should honestly assess their skill level (NTRP). Balanced levels ensure fair and enjoyable matches for everyone.
+
+6. On-Court Behaviour
+
+Avoid coaching or giving instructions unless explicitly requested. Focus on enjoying the game and maintaining a positive environment.
+
+7. Participation & Sharing
+
+Members are encouraged to share court bookings and organize matches following the established format used by admins.
+
+8. Active Membership
+
+Users inactive for extended periods (6+ months) may be contacted or removed to maintain an active community.
+
+9. Payments
+
+Players should only confirm participation after completing payment. Accepted methods include Bizum, Revolut, and PayPal.
+
+10. Weather & Updates
+
+Weather conditions may affect matches. Stay informed through group messages and updates.
+
+11. Respect Admins
+
+Admins dedicate time voluntarily. Respect their decisions, coordination, and effort to maintain the community.
+
+12. Punctuality, Cancellations & Accountability
+
+Be on time and cancel as early as possible. Late arrivals, last-minute cancellations and no-shows are sanctioned according to the Code of Conduct & Sanctions Policy above.
+
+13. Backup Players
+
+By joining a match as a backup, you commit to being available to play if a spot opens up. Backups are invited in order (FIFO), so stay attentive to notifications and possible cancellations, and respond to invitations promptly. If your plans change and you can no longer play, please remove yourself from the backup list as soon as possible so the next player can take your place. An assigned backup who does not show up is subject to the Code of Conduct & Sanctions Policy.
+
+Code of Conduct & Sanctions Policy
+
+To keep matches fair and enjoyable for everyone, the following sanctions apply. While suspended, your participation in matches is restricted.
+
+1. Late arrival (15 to 30 minutes)
+
+1st time: warning · 2nd time: 14-day suspension · 3rd time: 30-day suspension.
+
+2. Late arrival (31 minutes to an hour)
+
+1st time: 21-day suspension · 2nd time: 60-day suspension.
+
+3. No-show or more than an hour late
+
+Not showing up to a confirmed match: 30-day suspension. Coming over an hour late is also considered as no a no-show since the second hour needs all four players to be available
+
+4. Assigned backup player who does not show up
+
+1st time: warning · 2nd time: 30-day suspension.
+
+5. Last-minute cancellation (less than 24 hours before the match)
+
+1st time: warning · 2nd time: 30-day suspension. A repeated last-minute cancellation counts as a no-show.
+
+6. Offensive or disrespectful behaviour
+
+30-day suspension.
+
+7. Other situations
+
+Any other conduct that harms the community or the organisation of matches will be handled at the administrators’ discretion.
+
+Administrators’ discretion
+
+The sanctions above are a reference guide, not a fixed scale. The final decision always rests with the administration, which will consider the seriousness of each incident and the player’s history.
+
+Depending on the case, administrators may skip the warning and apply a suspension directly, apply a longer suspension than the one listed, or permanently close the account. A player’s previous behaviour, including incidents that occurred before this policy came into effect, may be taken into account.
+
+Serious misconduct, such as repeated disrespect, discrimination, harassment or aggressive behaviour, may lead to immediate account closure without a prior warning.

@@ -1,0 +1,37 @@
+name: Mobile client checks
+on:
+  push:
+    branches: [client-mobile]
+    paths:
+      - 'client-mobile/**'
+      - '.github/workflows/mobile-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: client-mobile
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install Flutter SDK
+        run: |
+          git clone --depth 1 --branch 3.32.8 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Prepare Flutter
+        run: |
+          flutter config --no-analytics
+          flutter --version
+          dart tool/bootstrap.dart
+          flutter pub get
+      - name: Static analysis
+        run: flutter analyze --no-fatal-infos
+      - name: Unit and widget tests
+        run: flutter test
+      - name: Android debug build
+        run: flutter build apk --debug
