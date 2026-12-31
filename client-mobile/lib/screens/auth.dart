@@ -52,13 +52,7 @@ class _LoginScreenState extends State<LoginScreen> {
     } finally {if(mounted)password.clear();}
   }
   Future<void> reset() async {
-    final controller=TextEditingController(text:email.text.trim());
-    final address=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(
-      title:const Text('Reset password'),content:TextField(controller:controller,keyboardType:TextInputType.emailAddress,maxLength:254,
-      decoration:const InputDecoration(labelText:'Email address')),
-      actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Cancel')),
-        FilledButton(onPressed:()=>Navigator.pop(ctx,controller.text.trim()),child:const Text('Send email'))]));
-    controller.dispose();
+    final address=await showDialog<String>(context:context,builder:(_)=>ResetDialog(initialEmail:email.text.trim()));
     if(address==null || !mounted)return;
     if(emailCheck(address)!=null){tell(context,'Enter a valid email address.');return;}
     try {await widget.session.resetPassword(address);if(mounted)tell(context,'If the account exists, check your email for reset instructions.');}
@@ -130,4 +124,28 @@ class _TermsGateState extends State<TermsGate> {
         TextButton(onPressed:()async{try{await widget.session.reloadUser();}catch(e){if(context.mounted)tell(context,safeError(e));}},child:const Text('Check again')),
       ],
     ]));
+}
+
+
+class ResetDialog extends StatefulWidget {
+  const ResetDialog({super.key,required this.initialEmail});
+  final String initialEmail;
+  @override
+  State<ResetDialog> createState()=>_ResetDialogState();
+}
+class _ResetDialogState extends State<ResetDialog> {
+  late final TextEditingController email;
+  @override
+  void initState(){super.initState();email=TextEditingController(text:widget.initialEmail);}
+  @override
+  void dispose(){email.dispose();super.dispose();}
+  @override
+  Widget build(BuildContext context)=>AlertDialog(
+    title:const Text('Reset password'),
+    content:TextField(controller:email,keyboardType:TextInputType.emailAddress,maxLength:254,
+      decoration:const InputDecoration(labelText:'Email address')),
+    actions:[
+      TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Cancel')),
+      FilledButton(onPressed:()=>Navigator.pop(context,email.text.trim()),child:const Text('Send email')),
+    ]);
 }

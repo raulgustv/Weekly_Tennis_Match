@@ -12,6 +12,7 @@ class FakeTransport implements Transport{
   bool unauthorized=false;
   bool failRefresh=false;
   bool requiresTerms=false;
+  String currentTermsVersion='v1';
   bool secureCookie=true;
   Completer<void>? refreshBarrier;
   @override
@@ -20,7 +21,7 @@ class FakeTransport implements Transport{
     if(path=='/user/login')return ApiReply(200,{'accessToken':'one.two.three'},refreshToken:secureCookie?cookie:null);
     if(path=='/user/auth')return ApiReply(200,{
       'user':{'_id':uid,'name':'Test','isActive':true,'isVerified':true,'password':'not-retained','sessions':<Object?>[]},
-      'termsUpdateRequired':requiresTerms,'currentTermsVersion':'v1'});
+      'termsUpdateRequired':requiresTerms,'currentTermsVersion':currentTermsVersion});
     if(path=='/user/refresh'){
       refreshCount++;
       await refreshBarrier?.future;
@@ -85,6 +86,13 @@ void main(){
     addTearDown(s.dispose);
     await expectLater(s.authenticate('/user/login',{}),throwsA(isA<ApiFailure>()));
     expect(s.signedIn,isFalse);
+  });
+
+  test('terms accepted on website unlock later versions without native reacceptance',()async{
+    final t=FakeTransport()..currentTermsVersion='v2';
+    final s=await login(t);
+    expect(s.termsRequired,isFalse);
+    await expectLater(s.acceptTerms(),throwsA(isA<ApiFailure>()));
   });
   test('pending terms block business mutations before network',()async{
     final t=FakeTransport()..requiresTerms=true;

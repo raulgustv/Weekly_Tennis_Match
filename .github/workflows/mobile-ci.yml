@@ -23,12 +23,22 @@ jobs:
         run: |
           git clone --depth 1 --branch 3.32.8 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Select Java 17 for Android Gradle
+        run: |
+          test -x "$JAVA_HOME_17_X64/bin/java"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
       - name: Prepare Flutter
         run: |
+          java -version
+          flutter config --jdk-dir "$JAVA_HOME"
           flutter config --no-analytics
           flutter --version
           dart tool/bootstrap.dart
           flutter pub get
+          echo LOCKFILE_BEGIN
+          cat pubspec.lock
+          echo LOCKFILE_END
       - name: Static analysis
         run: flutter analyze --no-fatal-infos
       - name: Unit and widget tests

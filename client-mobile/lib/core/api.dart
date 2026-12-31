@@ -209,7 +209,13 @@ class Session extends ChangeNotifier {
       await reloadUser();
       if (!signedIn) throw const ApiFailure('Unable to establish your session.');
     } catch (_) {
-      if (_generation == generation) _clear();
+      if (_generation == generation) {
+        final cookie = _refresh;
+        _clear();
+        if (cookie != null) {
+          try { await transport.send('POST', '/user/logout', refresh: cookie); } catch (_) {}
+        }
+      }
       rethrow;
     } finally {
       _authBusy = false;
@@ -277,10 +283,10 @@ class Session extends ChangeNotifier {
     }
     // Only keep the fields used by the app. No token, history or internal fields.
     const fields = ['_id','name','lastname','email','role','isActive','ntrplvl','walletBalance',
-      'phone','country','isVerified','suspendedUntil','isRanked','dateOfBirth','rankingBan','termsVersion'];
+      'phone','country','isVerified','suspendedUntil','isRanked','termsVersion'];
     _user = Map.unmodifiable({for (final key in fields) key: u[key]});
     _termsVersion = string(result['currentTermsVersion']);
-    _termsRequired = result['termsUpdateRequired'] != false || _termsVersion != 'v1';
+    _termsRequired = result['termsUpdateRequired'] != false || (_termsVersion?.isEmpty ?? true);
     _notify();
   }
 
