@@ -4,7 +4,7 @@ Native Android/iOS member app for the existing MTC Express API. The web client a
 
 ## Run locally (Windows, macOS or Linux)
 
-Install Flutter stable (CI target: Flutter 3.32.8 / Dart 3.8), Git, and Android SDK. iOS compilation and signing require macOS and Xcode.
+Install Flutter stable (CI target: Flutter 3.32.8 / Dart 3.8, Java 17), Git, and Android SDK. iOS compilation and signing require macOS and Xcode.
 
 From the repository root:
 
@@ -53,6 +53,8 @@ The app surfaces website links for initial account registration, password reset 
 
 ## Release gate
 
-Before public release, run tests and build in CI plus on real Android and iOS devices; generate and commit the dependency lockfile, check dependencies for known vulnerabilities and verify signing configuration. Use a staging backend/account to check authentication, 401/403/429, rotation, logout, cancellation deadlines, backup promotion, insufficient funds, simultaneous joins, double deposits, score submission, account suspension, and device background/foreground transitions. Verify terms version and ranking rules against production. Run a server authorization / security audit and mobile security assessment before store submission. Set up separate platform Firebase projects and test notification registration/revocation before enabling native push.
+Before public release, run tests and build in CI plus on real Android and iOS devices; use the committed dependency lockfile, check dependencies for known vulnerabilities and verify signing configuration. Use a staging backend/account to check authentication, 401/403/429, rotation, logout, cancellation deadlines, backup promotion, insufficient funds, simultaneous joins, double deposits, score submission, account suspension, and device background/foreground transitions. Verify terms version and ranking rules against production. Run a server authorization / security audit and mobile security assessment before store submission. Set up separate platform Firebase projects and test notification registration/revocation before enabling native push.
+
+GitHub Actions runs analysis, unit/widget tests, and an Android debug build using Java 17. On successful builds, download the debug APK from the workflow run artifacts tab (not an app-store release). The dependency lockfile was captured from the verified CI build, with hosted package SHA-256 digests. CI enforces the lockfile.
 
 No production data was modified by developing this client. Documentation and UI are in English to match the web application.

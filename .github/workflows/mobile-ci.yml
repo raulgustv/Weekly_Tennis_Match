@@ -35,13 +35,17 @@ jobs:
           flutter config --no-analytics
           flutter --version
           dart tool/bootstrap.dart
-          flutter pub get
-          echo LOCKFILE_BEGIN
-          cat pubspec.lock
-          echo LOCKFILE_END
+          flutter pub get --enforce-lockfile
       - name: Static analysis
-        run: flutter analyze --no-fatal-infos
+        run: flutter analyze
       - name: Unit and widget tests
         run: flutter test
       - name: Android debug build
         run: flutter build apk --debug
+      - name: Save Android debug APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mtc-android-debug
+          path: client-mobile/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
