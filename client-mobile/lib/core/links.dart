@@ -12,6 +12,9 @@ const _links = {
   MtcLink.terms: 'https://madridtenniscommunity.es/terms-and-conditions',
 };
 Future<void> openMtcLink(MtcLink link) async {
+  if (HttpsTransport.configuredForLocalTest) {
+    throw const ApiFailure('Website links are disabled in local test mode.');
+  }
   try {
     if (!await launchUrl(Uri.parse(_links[link]!), mode: LaunchMode.externalApplication)) {
       throw const ApiFailure('Unable to open the website.');

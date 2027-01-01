@@ -1,11 +1,11 @@
-import { Resend } from "resend";
+import { getResend } from "../config/resend.js";
 
 
 
 
 export  const sendResetPasswordEmail = async(to, resetUrl) =>{
 
-    const resend = new Resend(process.env.RESEND_API_KEY)
+    const resend = getResend()
 
     console.log(to)
 
@@ -32,7 +32,7 @@ export  const sendResetPasswordEmail = async(to, resetUrl) =>{
 // directo y solo se le avisa con este email.
 export const sendAutoPromotedEmail = async (to, match, formattedDate) => {
     try {
-        const resend = new Resend(process.env.RESEND_API_KEY);
+        const resend = getResend();
 
         const matchUrl = `${process.env.FRONTEND_URL}/match/details/${match._id}`;
 
@@ -60,7 +60,7 @@ export const sendAutoPromotedEmail = async (to, match, formattedDate) => {
 // a un jugador o backup (server/controller/admin.js -> removePlayerMatch).
 export const sendRemovedFromMatchEmail = async (to, match, formattedDate) => {
     try {
-        const resend = new Resend(process.env.RESEND_API_KEY);
+        const resend = getResend();
 
         await resend.emails.send({
             from: process.env.FROM_EMAIL,
@@ -81,7 +81,7 @@ export const sendRemovedFromMatchEmail = async (to, match, formattedDate) => {
 };
 
 export const sendVerificationEmail = async (to, name, code) => {
-    const resend = new Resend(process.env.RESEND_API_KEY);
+    const resend = getResend();
 
     try {
         await resend.emails.send({
@@ -104,7 +104,7 @@ export const sendVerificationEmail = async (to, name, code) => {
 
 //account deletion
 export const sendDeletAccountEmail = async(to, name, confirmUrl) =>{
-    const resend = new Resend(process.env.RESEND_API_KEY)
+    const resend = getResend()
 
     try {
         await resend.emails.send({

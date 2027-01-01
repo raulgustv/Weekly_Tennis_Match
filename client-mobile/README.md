@@ -1,6 +1,6 @@
 # Madrid Tennis Community — Flutter mobile
 
-Native Android/iOS member app for the existing MTC Express API. The web client and server are unchanged. This branch is based on `main` at `cd01bad9a02f28cebce78e35f1b06cc9e122f9f5` (December 8, 2026).
+Native Android/iOS member app for the existing MTC Express API. The web client is unchanged; a separate local test entrypoint is available for the API. This branch is based on `main` at `cd01bad9a02f28cebce78e35f1b06cc9e122f9f5` (December 8, 2026).
 
 ## Run locally (Windows, macOS or Linux)
 
@@ -29,7 +29,7 @@ For a staging API with HTTPS and the same `/api` contract, explicitly build:
 flutter run --dart-define=MTC_API_ORIGIN=https://your-staging-api.example.com
 ```
 
-The default build points to the **production** API at `https://weekly-tennis-match.onrender.com/api`. Use a staging database and test account for destructive workflows; there is no mock/demo data in the shipped app. Never put secrets into dart-defines.
+Android debug builds default to `http://10.0.2.2:7000/api` (host computer). Release/profile builds default to the production HTTPS API. In `server/.env`, set `MONGO_URI_TEST` and `MONGO_TEST_DB` (a dedicated database name containing test, dev, staging or sandbox). Start with `npm ci` and `npm run dev:mobile` from `server/`, then start Flutter from `client-mobile/`. Existing native hosts need `dart tool/bootstrap.dart --harden-existing`. Use an existing verified test account. The separate local entrypoint has no cron jobs, email delivery or push; photo upload, URL shortening and production website links are disabled. The database is real test MongoDB, not mock data. Never put secrets into dart-defines.
 
 ## Implemented member experience
 
@@ -44,12 +44,12 @@ The app surfaces website links for initial account registration, password reset 
 
 ## Security design
 
-- HTTPS-only API transport using the platform trust store; no custom certificate bypass or automatic redirects. API origin is build-time configuration, never supplied by a link, response, or user input. All session cookies are restricted to refresh/logout and only secure HttpOnly refresh cookies matching the existing server contract are retained.
+- HTTPS-only production API transport (the exact Android emulator loopback is allowed in debug only) using the platform trust store; no custom certificate bypass or automatic redirects. API origin is build-time configuration, never supplied by a link, response, or user input. All session cookies are restricted to refresh/logout and only HttpOnly refresh cookies (Secure required outside local debug) matching the existing server contract are retained.
 - Access and refresh credentials are kept in process memory, not local preferences, files, key-value caches, or logs. Closing the process requires login again; ten minutes away from the app clears the local session and attempts revocation. An obscuring layer hides the UI during inactive/background states, but is not a guaranteed screen-capture prevention mechanism.
 - Single-flight refresh, retry at most once for GET, no automatic retry of mutations. Every session has a generation guard; logout clears the local identity, drops screen history, and attempts server-side revocation. Backend remains responsible for authorization, transaction consistency, validation, abuse prevention, and revocation.
 - Bounded response sizes and timeouts, JSON only, identifier validation, explicit payload fields, no embedded keys, no browser WebViews or untrusted dynamic navigation. External links are a fixed, reviewed allowlist and open in the system browser without supplying credentials.
 - No local optimistic wallet updates or invented match state. Refresh server data on sensitive actions and after mutations. Duplicate buttons are disabled while requests are in progress. Never treat a client-side check as a security boundary.
-- Android default release INTERNET permission, cleartext disabled, app backup disabled; iOS retains ATS defaults. Platform screenshots, debugger/root/jailbreak or memory extraction cannot be prevented by Flutter alone. No claim of zero vulnerabilities is made.
+- Android default release INTERNET permission, cleartext disabled (debug allows only 10.0.2.2), app backup disabled; iOS retains ATS defaults. Platform screenshots, debugger/root/jailbreak or memory extraction cannot be prevented by Flutter alone. No claim of zero vulnerabilities is made.
 
 ## Release gate
 

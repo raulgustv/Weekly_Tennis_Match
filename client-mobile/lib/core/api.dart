@@ -25,22 +25,27 @@ abstract interface class Transport {
   void close();
 }
 
-/// Native HTTPS only. No redirects, permissive certificates, or request/response logging.
+/// HTTPS in release; the Android emulator loopback is the only debug HTTP exception.
 class HttpsTransport implements Transport {
-  HttpsTransport({String origin = const String.fromEnvironment(
-      'MTC_API_ORIGIN', defaultValue: 'https://weekly-tennis-match.onrender.com')})
+  static const configuredOrigin = String.fromEnvironment('MTC_API_ORIGIN',
+      defaultValue: kDebugMode ? 'http://10.0.2.2:7000' : 'https://weekly-tennis-match.onrender.com');
+  HttpsTransport({String origin = configuredOrigin})
       : origin = validateOrigin(origin);
 
   final Uri origin;
+  bool get isLocalTest => _isLocalTest(origin);
+  static bool get configuredForLocalTest => _isLocalTest(validateOrigin(configuredOrigin));
+  static bool _isLocalTest(Uri u) => kDebugMode && u.scheme == 'http' &&
+      u.host == '10.0.2.2' && u.port == 7000;
   final HttpClient _http = HttpClient()..connectionTimeout = const Duration(seconds: 15);
   static const _timeout = Duration(seconds: 35);
   static const _maxResponseBytes = 8 * 1024 * 1024;
 
   static Uri validateOrigin(String input) {
     final u = Uri.tryParse(input);
-    if (u == null || u.scheme != 'https' || u.host.isEmpty ||
+    if (u == null || (!(u.scheme == 'https' && u.port == 443) && !_isLocalTest(u)) || u.host.isEmpty ||
         u.userInfo.isNotEmpty || u.hasQuery || u.hasFragment ||
-        (u.path.isNotEmpty && u.path != '/') || u.port != 443) {
+        (u.path.isNotEmpty && u.path != '/')) {
       throw const FormatException('API origin must be an HTTPS origin on port 443.');
     }
     return u.replace(path: '');
@@ -106,7 +111,7 @@ class HttpsTransport implements Transport {
         if ({'/user/login','/user/register','/user/refresh'}.contains(path) &&
             res.statusCode >= 200 && res.statusCode < 300) {
           for (final cookie in res.cookies) {
-            if (cookie.name == 'refreshToken' && cookie.secure && cookie.httpOnly &&
+            if (cookie.name == 'refreshToken' && (cookie.secure || isLocalTest) && cookie.httpOnly &&
                 cookie.path == '/api/user' &&
                 RegExp(r'^[0-9a-f]{128}$').hasMatch(cookie.value) &&
                 (cookie.domain == null || cookie.domain == origin.host)) {

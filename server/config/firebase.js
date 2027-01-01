@@ -4,6 +4,7 @@ import dotenv from 'dotenv'
 
 dotenv.config();
 
+if (!(process.env.MTC_LOCAL_TEST === '1' && process.env.NODE_ENV === 'development')) {
 const privateKey = process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n');
 
 
@@ -16,5 +17,7 @@ admin.initializeApp({
 });
 
 
+
+}
 
 export default admin;

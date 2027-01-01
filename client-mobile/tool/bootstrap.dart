@@ -55,6 +55,42 @@ Future<void> main(List<String> args) async {
   }
   xml=xml.replaceRange(opening.start,opening.end,tag);
   manifest.writeAsStringSync(xml);
+  // Only the debug variant may use HTTP, and only to the Android host loopback.
+  final debugManifest = File('$root/android/app/src/debug/AndroidManifest.xml');
+  var debugXml = debugManifest.readAsStringSync();
+  if (!debugXml.contains('android:networkSecurityConfig')) {
+    if (debugXml.contains('<application')) {
+      debugXml = debugXml.replaceFirst('<application', '<application android:networkSecurityConfig="@xml/mtc_debug_network_security"');
+    } else {
+      debugXml = debugXml.replaceFirst('</manifest>', '    <application android:networkSecurityConfig="@xml/mtc_debug_network_security" />\n</manifest>');
+    }
+  } else if (!debugXml.contains('@xml/mtc_debug_network_security')) {
+    throw StateError('Review the existing Android debug network security config.');
+  }
+  if (!debugXml.contains('io.flutter.network-policy')) {
+    const policy = '<meta-data android:name="io.flutter.network-policy" android:resource="@xml/mtc_debug_network_security" />';
+    final appTag = RegExp(r'<application\b[^>]*>').firstMatch(debugXml);
+    if (appTag == null) throw StateError('Debug application element missing.');
+    final tag = appTag.group(0)!;
+    if (tag.endsWith('/>')) {
+      debugXml = debugXml.replaceRange(appTag.start, appTag.end, '${tag.substring(0,tag.length-2)}>\n        $policy\n    </application>');
+    } else {
+      debugXml = debugXml.replaceRange(appTag.start, appTag.end, '$tag\n        $policy');
+    }
+  } else if (!debugXml.contains('android:resource="@xml/mtc_debug_network_security"')) {
+    throw StateError('Review the existing Flutter debug network policy.');
+  }
+  debugManifest.writeAsStringSync(debugXml);
+  final network = File('$root/android/app/src/debug/res/xml/mtc_debug_network_security.xml');
+  network.parent.createSync(recursive:true);
+  network.writeAsStringSync('''<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+  <base-config cleartextTrafficPermitted="false" />
+  <domain-config cleartextTrafficPermitted="true">
+    <domain includeSubdomains="false">10.0.2.2</domain>
+  </domain-config>
+</network-security-config>
+''');
   final plist = File('$root/ios/Runner/Info.plist');
   if (!plist.existsSync()) throw StateError('iOS host missing.');
   var info=plist.readAsStringSync();

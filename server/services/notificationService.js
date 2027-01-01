@@ -17,6 +17,7 @@ export const notifyOtherPlayersOfJoin = async (userId, playerName, location, for
 };
 
 export const sendNotification = async (tokens, title, body, data) => {
+    if (process.env.MTC_LOCAL_TEST === '1' && process.env.NODE_ENV === 'development') return;
     if (!tokens?.length) return;
 
     try {

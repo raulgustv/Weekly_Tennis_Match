@@ -51,6 +51,8 @@ class _MtcAppState extends State<MtcApp> with WidgetsBindingObserver {
       title:'Madrid Tennis Community',theme:mtcTheme(),
       builder:(ctx,child)=>Stack(fit:StackFit.expand,children:[
         if(child!=null)child,
+        if(session.transport is HttpsTransport && (session.transport as HttpsTransport).isLocalTest)
+          const Positioned(top:0,right:0,child:IgnorePointer(child:SafeArea(child:Material(color:Colors.deepOrange,child:Padding(padding:EdgeInsets.symmetric(horizontal:8,vertical:3),child:Text('TEST',style:TextStyle(color:Colors.white,fontSize:10,fontWeight:FontWeight.bold))))))),
         if(obscured)const ColoredBox(color:courtGreen,child:Center(child:Icon(Icons.sports_tennis,color:ballLime,size:52))),
       ]),
       home:!session.signedIn?LoginScreen(session:session):session.termsRequired?TermsGate(session:session):HomeShell(session:session));

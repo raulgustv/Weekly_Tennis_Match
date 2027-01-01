@@ -30,7 +30,8 @@ void main(){
     expect(()=>rankingResult(id,'A',[6,0,6,0],[10,0]),throwsFormatException);
   });
   test('HTTPS origin and API path validation rejects unsafe destinations',(){
-    for(final origin in ['http://example.org','https://user@example.org','https://example.org/other','https://example.org:8080','https://example.org?x=1']){
+    expect(HttpsTransport.validateOrigin('http://10.0.2.2:7000').host,'10.0.2.2');
+    for(final origin in ['http://10.0.2.2:8000','http://localhost:7000','http://example.org','https://user@example.org','https://example.org/other','https://example.org:8080','https://example.org?x=1']){
       expect(()=>HttpsTransport.validateOrigin(origin),throwsFormatException);
     }
     final u=HttpsTransport.validateOrigin('https://example.org');
