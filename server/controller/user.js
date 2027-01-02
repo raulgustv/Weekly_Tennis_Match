@@ -42,7 +42,7 @@ export const validateEmail = async(req, res) =>{
 
 export const register = async (req, res) => {
     try {
-        const { name, lastname, email, password, phone, ntrplvl, gender, country, termsAndConditions } = req.body;
+        const { name, lastname, email, password, phone, ntrplvl, gender, country, termsAndConditions, termsVersion } = req.body;
 
         if (!password || typeof password !== 'string' || password.length < 6) {
             return res.status(400).json({
@@ -57,7 +57,7 @@ export const register = async (req, res) => {
             return res.status(409).json({ ok: false, message: 'Email already registered' });
         }
 
-        if (!termsAndConditions) {
+        if (termsAndConditions !== true || (termsVersion !== undefined && termsVersion !== TERMS_VERSION)) {
             return res.status(400).json({
                 ok: false,
                 message: 'Terms and conditions have not been accepted'
@@ -78,7 +78,7 @@ export const register = async (req, res) => {
             termsAndConditions: true,
             termsVersion: TERMS_VERSION,
             termsAcceptedAt,
-            termsAcceptanceSchema: [{
+            termsAcceptanceHistory: [{
                 version: TERMS_VERSION,
                 acceptedAt: termsAcceptedAt,
                 userAgent: (req.headers['user-agent'] || '').slice(0, 300)

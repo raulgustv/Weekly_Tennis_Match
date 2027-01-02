@@ -29,18 +29,18 @@ For a staging API with HTTPS and the same `/api` contract, explicitly build:
 flutter run --dart-define=MTC_API_ORIGIN=https://your-staging-api.example.com
 ```
 
-Android debug builds default to `http://10.0.2.2:7000/api` (host computer). Release/profile builds default to the production HTTPS API. In `server/.env`, set `MONGO_URI_TEST` and `MONGO_TEST_DB` (the exact name of a dedicated database different from production). Start with `npm ci` and `npm run dev:mobile` from `server/`, then start Flutter from `client-mobile/`. Existing native hosts need `dart tool/bootstrap.dart --harden-existing`. Use an existing verified test account. The separate local entrypoint has no cron jobs, email delivery or push; photo upload, URL shortening and production website links are disabled. The database is real test MongoDB, not mock data. Never put secrets into dart-defines.
+Android debug builds default to `http://10.0.2.2:7000/api` (host computer). Release/profile builds default to the production HTTPS API. In `server/.env`, set `MONGO_URI_TEST` and `MONGO_TEST_DB` (the exact name of a dedicated database different from production). Start with `npm ci` and `npm run dev:mobile` from `server/`, then start Flutter from `client-mobile/`. Existing native hosts need `dart tool/bootstrap.dart --harden-existing`. Use a test account or register inside the app. Verification emails are suppressed in local mode; the short-lived verification code appears in the private backend terminal. Never share that terminal output. The separate local entrypoint has no cron jobs, email delivery or push; photo upload, URL shortening and production website links are disabled. The database is real test MongoDB, not mock data. Never put secrets into dart-defines.
 
 ## Implemented member experience
 
 - Tennis-inspired deep green, lime and clay palette, responsive Material 3 navigation and reduced-motion-aware transitions.
-- Login, rotating refresh cookie, session expiration, password reset email and email verification.
+- Native three-step account registration, email verification, login, rotating refresh cookie, session expiration, password reset email and email verification.
 - Upcoming doubles games, my games and history, venue / time / courts / availability, roster, pairings, match join with payment selection, backup queue, leave, and skill feedback.
 - Wallet balance and transactions from the API, explicit deposit request (no real transfer is processed in the app).
 - Ranking season, my match and history, standings, published current round matches, registered players, strict two-set / match-tie-break result reporting, and unregister.
 - Community notifications (in-app), profile editing, help, bilingual community terms and version-aware acceptance.
 
-The app surfaces website links for initial account registration, password reset completion, ranking registration, account deletion, help and admin/booker operations. This is intentional: it avoids duplicating sensitive or frequently changing flows without an API contract for retrieving current documents and additional release testing. Native administration, voting feedback surveys, photo upload, full registration, push/FCM, round history selector, and universal links are not feature-complete yet.
+The app surfaces website links for password reset completion, ranking registration, account deletion, help and admin/booker operations. This is intentional: it avoids duplicating sensitive or frequently changing flows without an API contract for retrieving current documents and additional release testing. Native administration, voting feedback surveys, photo upload, push/FCM, round history selector, and universal links are not feature-complete yet.
 
 ## Security design
 

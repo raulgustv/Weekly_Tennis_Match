@@ -81,6 +81,12 @@ export const sendRemovedFromMatchEmail = async (to, match, formattedDate) => {
 };
 
 export const sendVerificationEmail = async (to, name, code) => {
+    // The local-only test server suppresses emails. Print the short-lived code
+    // only in its private terminal, never include it in an API response.
+    if (process.env.MTC_LOCAL_TEST === '1' && process.env.NODE_ENV === 'development') {
+        console.log('MOBILE TEST: email verification code: ' + code);
+        return;
+    }
     const resend = getResend();
 
     try {

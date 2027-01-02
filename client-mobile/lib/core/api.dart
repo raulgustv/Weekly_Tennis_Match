@@ -148,6 +148,7 @@ class Session extends ChangeNotifier {
   int _generation = 0;
   Future<void>? _refreshing;
   bool _authBusy = false;
+  bool _registrationPending = false;
   bool _disposed = false;
 
   Json? get user => _user;
@@ -157,6 +158,8 @@ class Session extends ChangeNotifier {
   String? get termsVersion => _termsVersion;
   String get uid => idOf(_user);
   bool get verified => flag(_user?['isVerified']);
+  bool get registrationVerificationPending => signedIn && _registrationPending && !verified;
+  void dismissRegistrationVerification() { _registrationPending = false; _notify(); }
 
   void _notify() { if (!_disposed) notifyListeners(); }
   void _clear() {
@@ -166,6 +169,7 @@ class Session extends ChangeNotifier {
     _user = null;
     _termsVersion = null;
     _termsRequired = true;
+    _registrationPending = false;
     _refreshing = null;
     _notify();
   }
@@ -207,10 +211,20 @@ class Session extends ChangeNotifier {
     try {
       final reply = await transport.send('POST', path, body: payload);
       _checkGeneration(generation);
+      if (path == '/user/register' && (reply.status < 200 || reply.status >= 300)) {
+        final message = switch(reply.status) {
+          409 => 'Unable to create account. If your email is registered, try signing in.',
+          400 || 422 => 'Check your registration details and accepted terms.',
+          429 => 'Too many registration attempts. Please try again later.',
+          _ => 'Unable to create an account right now. If it was created, try signing in.',
+        };
+        throw ApiFailure(message,status:reply.status);
+      }
       final result = object(_checked(reply, auth: true));
       _access = _accessToken(result['accessToken']);
       _refresh = reply.refreshToken;
       if (_refresh == null) throw const ApiFailure('The server did not establish a secure session.');
+      _registrationPending = path == '/user/register';
       await reloadUser();
       if (!signedIn) throw const ApiFailure('Unable to establish your session.');
     } catch (_) {
@@ -292,6 +306,7 @@ class Session extends ChangeNotifier {
     _user = Map.unmodifiable({for (final key in fields) key: u[key]});
     _termsVersion = string(result['currentTermsVersion']);
     _termsRequired = result['termsUpdateRequired'] != false || (_termsVersion?.isEmpty ?? true);
+    if (verified) _registrationPending = false;
     _notify();
   }
 
