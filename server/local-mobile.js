@@ -7,11 +7,14 @@ import { randomBytes } from 'node:crypto';
 dotenv.config();
 const uri = process.env.MONGO_URI_TEST?.trim();
 const databaseFromUri = (value) => value?.match(/^mongodb(?:\+srv)?:\/\/[^/]+\/([^?]+)/)?.[1];
-const db = process.env.MONGO_TEST_DB?.trim() || databaseFromUri(uri);
-if (!uri || !/^mongodb(?:\+srv)?:\/\//.test(uri) || !db ||
-    !/^[a-zA-Z0-9_-]+$/.test(db) || !/(test|staging|dev|sandbox)/i.test(db) ||
-    (uri === process.env.MONGO_URI && db === databaseFromUri(process.env.MONGO_URI))) {
-  console.error('MOBILE TEST: set MONGO_URI_TEST and a dedicated MONGO_TEST_DB containing test, dev, staging or sandbox. No production fallback.');
+const hostFromUri = (value) => value?.match(/^mongodb(?:\+srv)?:\/\/(?:[^/@]*@)?([^/?]+)/i)?.[1]?.toLowerCase();
+const db = process.env.MONGO_TEST_DB?.trim();
+const production = process.env.MONGO_URI?.trim();
+const productionDb = databaseFromUri(production) || 'test';
+if (!uri || !hostFromUri(uri) || !db ||
+    !/^[a-zA-Z0-9_-]+$/.test(db) ||
+    (hostFromUri(uri) === hostFromUri(production) && db === productionDb)) {
+  console.error('MOBILE TEST: set MONGO_URI_TEST and an explicit MONGO_TEST_DB different from the production database. No production fallback.');
   process.exit(1);
 }
 process.env.NODE_ENV = 'development';
