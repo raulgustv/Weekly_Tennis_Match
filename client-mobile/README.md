@@ -29,7 +29,7 @@ For a staging API with HTTPS and the same `/api` contract, explicitly build:
 flutter run --dart-define=MTC_API_ORIGIN=https://your-staging-api.example.com
 ```
 
-Android debug builds default to `http://10.0.2.2:7000/api` (host computer). Release/profile builds default to the production HTTPS API. In `server/.env`, set `MONGO_URI_TEST` and `MONGO_TEST_DB` (a dedicated database name containing test, dev, staging or sandbox). Start with `npm ci` and `npm run dev:mobile` from `server/`, then start Flutter from `client-mobile/`. Existing native hosts need `dart tool/bootstrap.dart --harden-existing`. Use an existing verified test account. The separate local entrypoint has no cron jobs, email delivery or push; photo upload, URL shortening and production website links are disabled. The database is real test MongoDB, not mock data. Never put secrets into dart-defines.
+Android debug builds default to `http://10.0.2.2:7000/api` (host computer). Release/profile builds default to the production HTTPS API. In `server/.env`, set `MONGO_URI_TEST` and `MONGO_TEST_DB` (the exact name of a dedicated database different from production). Start with `npm ci` and `npm run dev:mobile` from `server/`, then start Flutter from `client-mobile/`. Existing native hosts need `dart tool/bootstrap.dart --harden-existing`. Use an existing verified test account. The separate local entrypoint has no cron jobs, email delivery or push; photo upload, URL shortening and production website links are disabled. The database is real test MongoDB, not mock data. Never put secrets into dart-defines.
 
 ## Implemented member experience
 
