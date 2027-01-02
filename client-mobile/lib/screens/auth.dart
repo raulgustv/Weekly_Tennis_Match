@@ -175,7 +175,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   String country = '';
   String? gender, error;
   double? level;
-  static const levels = <double,String>{
+  static final levels = <double,String>{
     1.0: 'New to tennis', 1.5: 'Just starting out', 2.0: 'Developing the basics',
     2.5: 'Building consistency', 3.0: 'Lower intermediate', 3.5: 'Intermediate',
     4.0: 'Upper intermediate', 4.5: 'Advanced', 5.0: 'Strong competitive player',
