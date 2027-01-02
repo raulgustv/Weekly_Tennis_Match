@@ -38,9 +38,10 @@ Android debug builds default to `http://10.0.2.2:7000/api` (host computer). Rele
 - Upcoming doubles games, my games and history, venue / time / courts / availability, roster, pairings, match join with payment selection, backup queue, leave, and skill feedback.
 - Wallet balance and transactions from the API, explicit deposit request (no real transfer is processed in the app).
 - Ranking season, my match and history, standings, published current round matches, registered players, strict two-set / match-tie-break result reporting, and unregister.
+- Native admin/booker match creation, court additions/removals, payment record management, pair generation, opening/closing NTRP voting; admin venue/court creation and surfaces, favourites, basic player activation and level adjustments. Bookers see their own matches. The server remains the authority for permissions, payment mutations and voting.
 - Community notifications (in-app), profile editing, help, bilingual community terms and version-aware acceptance.
 
-The app surfaces website links for password reset completion, ranking registration, account deletion, help and admin/booker operations. This is intentional: it avoids duplicating sensitive or frequently changing flows without an API contract for retrieving current documents and additional release testing. Native administration, voting feedback surveys, photo upload, push/FCM, round history selector, and universal links are not feature-complete yet.
+The app surfaces website links for password reset completion, ranking registration, account deletion and help. Staff have a native role-gated Admin tab and match management screen. This is intentional: it avoids duplicating sensitive or frequently changing flows without an API contract for retrieving current documents and additional release testing. Manual pair editing, match schedule editing, full ranking/wallet administration, feedback surveys, photo upload, push/FCM, round history selector, and universal links are not feature-complete yet.
 
 ## Security design
 

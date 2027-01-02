@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../core/api.dart';
 import '../core/data.dart';
 import '../widgets/design.dart';
+import 'admin.dart';
 
 class MatchesScreen extends StatefulWidget {
   const MatchesScreen({super.key,required this.session});
@@ -12,22 +13,24 @@ class MatchesScreen extends StatefulWidget {
 class _MatchesScreenState extends State<MatchesScreen> {
   String filter='upcoming';
   Future<List<MatchInfo>> load() async {
-    final path=filter=='history'?'/match/view-all':'/match/view-open-match';
+    final path=filter=='history'||filter=='vote'?'/match/view-all':'/match/view-open-match';
     return objects(await widget.session.request('GET',path)).map(MatchInfo.new).toList();
   }
   @override
   Widget build(BuildContext context)=>Column(children:[
     Padding(padding:const EdgeInsets.fromLTRB(18,8,18,8),child:SizedBox(width:double.infinity,
-      child:SegmentedButton<String>(segments:const [
+      child:SegmentedButton<String>(showSelectedIcon:false,segments:const [
         ButtonSegment(value:'upcoming',label:Text('Upcoming')),
-        ButtonSegment(value:'mine',label:Text('My games')),
+        ButtonSegment(value:'mine',label:Text('Mine')),
         ButtonSegment(value:'history',label:Text('History')),
+        ButtonSegment(value:'vote',label:Text('Vote')),
       ],selected:{filter},onSelectionChanged:(v)=>setState(()=>filter=v.first)))),
     Expanded(child:AsyncPage<List<MatchInfo>>(key:ValueKey(filter),load:load,builder:(ctx,matches,refresh){
       final uid=widget.session.uid;
       final visible=matches.where((m)=>switch(filter){
         'mine'=>m.isMine(uid),
         'history'=>m.isMine(uid)&&{'Played','Closed','Cancelled'}.contains(m.status),
+        'vote'=>voteCandidates(m,uid).isNotEmpty,
         _=>{'Open','Full','Ready','Playing'}.contains(m.status),
       }).toList()
         ..sort((a,b)=>filter=='history'?string(b.raw['date']).compareTo(string(a.raw['date'])):string(a.raw['date']).compareTo(string(b.raw['date'])));
@@ -40,9 +43,9 @@ class _MatchesScreenState extends State<MatchesScreen> {
               const SizedBox(height:5),Text('${visible.length} upcoming matches',style:const TextStyle(color:Colors.white70)),
             ])),const SizedBox(height:20),
           ],
-          SectionTitle(filter=='history'?'Match history':filter=='mine'?'Your matches':'Find a game'),
+          SectionTitle(filter=='vote'?'Matches open for voting':filter=='history'?'Match history':filter=='mine'?'Your matches':'Find a game'),
           const SizedBox(height:12),
-          if(visible.isEmpty)const EmptyState('No matches to display right now.'),
+          if(visible.isEmpty)EmptyState(filter=='vote'?'No played matches to vote on right now.':'No matches to display right now.'),
           ...visible.map((m)=>Padding(padding:const EdgeInsets.only(bottom:12),child:MatchCard(match:m,uid:uid,onTap:()async{
             if(!validId(m.id))return;
             await Navigator.push(ctx,MaterialPageRoute<void>(builder:(_)=>MatchDetail(session:widget.session,matchId:m.id)));
@@ -73,7 +76,7 @@ class MatchCard extends StatelessWidget {
       TweenAnimationBuilder<double>(tween:Tween(begin:0,end:match.occupancy),duration:motion(context,550),builder:(context,v,child)=>ClipRRect(
         borderRadius:BorderRadius.circular(20),child:LinearProgressIndicator(value:v,minHeight:7,backgroundColor:const Color(0xFFE7EDE4),color:rallyGreen))),
       const SizedBox(height:8),
-      Text(match.isPlayer(uid)?'You’re playing':match.isBackup(uid)?'You’re a backup':
+      Text(match.status=='Played'&&voteCandidates(match,uid).isNotEmpty?'Voting open':match.status=='Closed'?'Match finished':match.isPlayer(uid)?'You’re playing':match.isBackup(uid)?'You’re a backup':
         match.status=='Full'?'${match.backups.length}/${match.backupCapacity} backup spots taken':'${match.spots} spots available',
         style:TextStyle(color:match.isMine(uid)?rallyGreen:Colors.black54,fontWeight:match.isMine(uid)?FontWeight.w700:FontWeight.normal)),
     ]))));
@@ -143,6 +146,13 @@ class _MatchDetailState extends State<MatchDetail> {
           const SizedBox(height:10),Wrap(spacing:6,runSpacing:6,children:m.courts.map((c)=>Chip(label:Text('Court ${c['courtNumber'] ?? '—'} · ${string(c['surface'],'Surface')}'))).toList()),
         ])),
         const SizedBox(height:16),
+        if(canManageMatch(widget.session,m)) ...[
+          OutlinedButton.icon(onPressed:busy?null:()async{
+            await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>AdminMatchDetail(session:widget.session,matchId:m.id)));
+            await refresh();
+          },icon:const Icon(Icons.admin_panel_settings_outlined),label:const Text('Manage match')),
+          const SizedBox(height:10),
+        ],
         if(m.isMine(uid)) ...[
           Panel(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text(m.isPlayer(uid)?'You are registered':'You are on the backup list',style:const TextStyle(fontWeight:FontWeight.w800,color:rallyGreen)),
@@ -167,8 +177,8 @@ class _MatchDetailState extends State<MatchDetail> {
         const SizedBox(height:10),Panel(child:playerList(m.players,uid)),
         const SizedBox(height:18),SectionTitle('Backups',subtitle:'${m.backups.length} of ${m.backupCapacity} spots taken'),
         const SizedBox(height:10),Panel(child:playerList(m.backups,uid)),
-        if(m.status=='Played' && m.isPlayer(uid))...[
-          const SizedBox(height:18),const SectionTitle('Fair play feedback'),const SizedBox(height:8),
+        if(voteCandidates(m,uid).isNotEmpty)...[
+          const SizedBox(height:18),const SectionTitle('Vote on tennis levels'),const SizedBox(height:8),
           VotePanel(session:widget.session,match:m),
         ],
         if(objects(m.raw['generatedMatches']).isNotEmpty)...[
@@ -238,20 +248,7 @@ class _VotePanelState extends State<VotePanel>{
     final ids=result['votedUserIds'];
     return ids is List<Object?>?ids.whereType<String>().toSet():<String>{};
   }
-  List<Json> get candidates {
-    final uid=widget.session.uid;
-    final players=<String,Json>{};
-    for(final round in objects(widget.match.raw['generatedMatches'])){
-      final a=object(round['teamA']),b=object(round['teamB']);
-      final members=[a['player1'],a['player2'],b['player1'],b['player2']];
-      if(!members.any((p)=>idOf(p)==uid))continue;
-      for(final p in members){
-        final id=idOf(p);
-        if(validId(id)&&id!=uid&&object(p).isNotEmpty)players[id]=object(p);
-      }
-    }
-    return players.values.toList();
-  }
+  List<Json> get candidates => voteCandidates(widget.match,widget.session.uid);
   Future<void> vote(Json p,int value,Future<void> Function() refresh)async{
     if(busy)return;
     final approved=await confirmAction(context,'Confirm vote','Submit your honest assessment for ${person(p)}? Votes cannot be edited.');
@@ -266,10 +263,10 @@ class _VotePanelState extends State<VotePanel>{
   @override
   Widget build(BuildContext context)=>Panel(child:AsyncPage<Set<String>>(load:load,builder:(ctx,voted,refresh)=>Column(
     crossAxisAlignment:CrossAxisAlignment.start,children:[
-      const Text('Assess the players you shared a court with based on their actual tennis level.'),
+      const Text('Vote on each player’s recorded NTRP level: Lower if their ability is below it, Accurate if it matches, or Higher if their ability is above it. Votes are final.'),
       if(candidates.isEmpty)const Text('No players to vote for.'),
       ...candidates.map((p)=>Padding(padding:const EdgeInsets.only(top:12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Text(person(p),style:const TextStyle(fontWeight:FontWeight.w700)),
+        Text(person(p)+' · NTRP '+(number(p['ntrplvl'])?.toStringAsFixed(1)??'—'),style:const TextStyle(fontWeight:FontWeight.w700)),
         if(voted.contains(idOf(p)))const Text('Voted',style:TextStyle(color:rallyGreen))
         else Wrap(spacing:6,children:[
           for(final v in [-1,0,1]) OutlinedButton(onPressed:busy?null:()=>vote(p,v,refresh),child:Text(v==-1?'Lower':v==0?'Accurate':'Higher')),

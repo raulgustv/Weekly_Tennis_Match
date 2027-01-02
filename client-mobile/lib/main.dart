@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'core/api.dart';
 import 'screens/auth.dart';
+import 'screens/admin.dart';
 import 'screens/matches.dart';
 import 'screens/notifications.dart';
 import 'screens/profile.dart';
@@ -67,15 +68,18 @@ class HomeShell extends StatefulWidget{
 class _HomeShellState extends State<HomeShell>{
   int selected=0;
   bool notifying=false;
+  bool get staff=>canManageMatches(widget.session);
   Widget screen()=>switch(selected){
     0=>MatchesScreen(session:widget.session),
     1=>RankingScreen(session:widget.session),
     2=>WalletScreen(session:widget.session),
+    4=>staff?AdminScreen(session:widget.session):ProfileScreen(session:widget.session),
     _=>ProfileScreen(session:widget.session),
   };
   @override
   Widget build(BuildContext context){
-    final titles=['Matches','Ranking','Wallet','Profile'];
+    if(!staff && selected==4) selected=3;
+    final titles=['Matches','Ranking','Wallet','Profile','Admin'];
     return Scaffold(appBar:AppBar(title:Row(children:[
       const CircleAvatar(radius:17,backgroundColor:courtGreen,child:Icon(Icons.sports_tennis,color:ballLime,size:21)),
       const SizedBox(width:10),Expanded(child:Text(titles[selected],style:const TextStyle(fontWeight:FontWeight.w900,color:courtGreen))),
@@ -92,11 +96,12 @@ class _HomeShellState extends State<HomeShell>{
         transitionBuilder:(child,animation)=>FadeTransition(opacity:animation,child:child),
         child:KeyedSubtree(key:ValueKey(selected),child:screen()))),
     ])),
-    bottomNavigationBar:NavigationBar(selectedIndex:selected,onDestinationSelected:(i)=>setState(()=>selected=i),destinations:const [
-      NavigationDestination(icon:Icon(Icons.sports_tennis),label:'Matches'),
-      NavigationDestination(icon:Icon(Icons.leaderboard_outlined),selectedIcon:Icon(Icons.leaderboard),label:'Ranking'),
-      NavigationDestination(icon:Icon(Icons.account_balance_wallet_outlined),selectedIcon:Icon(Icons.account_balance_wallet),label:'Wallet'),
-      NavigationDestination(icon:Icon(Icons.person_outline),selectedIcon:Icon(Icons.person),label:'Profile'),
+    bottomNavigationBar:NavigationBar(selectedIndex:selected,onDestinationSelected:(i)=>setState(()=>selected=i),destinations:[ 
+      const NavigationDestination(icon:Icon(Icons.sports_tennis),label:'Matches'),
+      const NavigationDestination(icon:Icon(Icons.leaderboard_outlined),selectedIcon:Icon(Icons.leaderboard),label:'Ranking'),
+      const NavigationDestination(icon:Icon(Icons.account_balance_wallet_outlined),selectedIcon:Icon(Icons.account_balance_wallet),label:'Wallet'),
+      const NavigationDestination(icon:Icon(Icons.person_outline),selectedIcon:Icon(Icons.person),label:'Profile'),
+      if(staff) const NavigationDestination(icon:Icon(Icons.admin_panel_settings_outlined),selectedIcon:Icon(Icons.admin_panel_settings),label:'Admin'),
     ]));
   }
 }

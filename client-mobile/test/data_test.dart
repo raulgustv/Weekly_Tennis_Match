@@ -40,4 +40,21 @@ void main(){
       expect(()=>HttpsTransport.endpoint(u,path),throwsFormatException);
     }
   });
+  test('vote candidates include only fellow court players and have roster fallback',(){
+    const partner='507f1f77bcf86cd799439013';
+    const opponent='507f1f77bcf86cd799439014';
+    const unrelated='507f1f77bcf86cd799439015';
+    final raw=<String,Object?>{
+      '_id':id,'status':'Played',
+      'players':[{'user':{'_id':id,'name':'Me'}},{'user':{'_id':partner,'name':'Partner'}},{'user':{'_id':opponent,'name':'Opponent'}}],
+      'generatedMatches':[
+        {'teamA':{'player1':id,'player2':partner},'teamB':{'player1':{'_id':opponent,'name':'Opponent'},'player2':null}},
+        {'teamA':{'player1':unrelated,'player2':partner},'teamB':{}},
+      ],
+    };
+    expect(voteCandidates(MatchInfo(raw),id).map(idOf).toSet(),{partner,opponent});
+    expect(person(voteCandidates(MatchInfo(raw),id).first),'Partner');
+    expect(voteCandidates(MatchInfo({...raw,'status':'Closed'}),id),isEmpty);
+    expect(voteCandidates(MatchInfo(raw),unrelated),isEmpty);
+  });
 }

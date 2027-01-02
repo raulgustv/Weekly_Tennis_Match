@@ -5,6 +5,7 @@ import '../core/data.dart';
 import '../core/links.dart';
 import '../widgets/design.dart';
 import 'auth.dart';
+import 'admin.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key,required this.session});

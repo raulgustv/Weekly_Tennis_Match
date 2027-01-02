@@ -302,7 +302,7 @@ class Session extends ChangeNotifier {
     }
     // Only keep the fields used by the app. No token, history or internal fields.
     const fields = ['_id','name','lastname','email','role','isActive','ntrplvl','walletBalance',
-      'phone','country','isVerified','suspendedUntil','isRanked','termsVersion'];
+      'phone','country','isVerified','suspendedUntil','isRanked','termsVersion','walletPaymentAllowed'];
     _user = Map.unmodifiable({for (final key in fields) key: u[key]});
     _termsVersion = string(result['currentTermsVersion']);
     _termsRequired = result['termsUpdateRequired'] != false || (_termsVersion?.isEmpty ?? true);

@@ -99,3 +99,26 @@ Json rankingResult(String matchId, String mySide, List<int> scores, List<int>? t
         : {'played': false},
   };
 }
+
+
+// UI candidates only; the server remains the authority for vote eligibility.
+List<Json> voteCandidates(MatchInfo match,String uid) {
+  if(match.status!='Played'||!match.isPlayer(uid)) return [];
+  final roster=<String,Json>{
+    for(final p in match.players)
+      if(validId(idOf(p['user']))) idOf(p['user']):object(p['user']),
+  };
+  final eligible=<String,Json>{};
+  for(final g in objects(match.raw['generatedMatches'])){
+    final a=object(g['teamA']),b=object(g['teamB']);
+    final members=[a['player1'],a['player2'],b['player1'],b['player2']];
+    if(!members.any((v)=>idOf(v)==uid)) continue;
+    for(final v in members){
+      final id=idOf(v);
+      if(!validId(id)||id==uid)continue;
+      final data=object(v);
+      eligible[id]={...(roster[id]??<String,Object?>{}),...data,'_id':id};
+    }
+  }
+  return eligible.values.toList();
+}

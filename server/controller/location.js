@@ -172,6 +172,7 @@ export const updateCourtSuface = async(req, res) =>{
         const location = await Location.findOneAndUpdate(
             {
                 slug: slug,
+                active: true,
                 "courts.number": courtNumber
             },{
                 $set: {
@@ -179,13 +180,6 @@ export const updateCourtSuface = async(req, res) =>{
                 }
             }, {new: true}
         );
-
-        if(!location.active){
-            return res.status(400).json({
-                ok: false,
-                message: `Location is currently inactive`
-            });
-        }
 
         if(!location){
             return res.status(400).json({
@@ -245,3 +239,26 @@ export const toggleFavoriteCourt = async(req, res) =>{
     }
 }
 
+
+ 
+// Add a numbered court to an existing active venue without overwriting its courts.
+export const addLocationCourt = async (req, res) => {
+    try {
+        const { slug } = req.params;
+        const { courtNumber, surface } = req.body || {};
+        if (!Number.isInteger(courtNumber) || courtNumber < 1 || courtNumber > 100 ||
+            !['Quick','Hard','Clay','Grass'].includes(surface)) {
+            return res.status(400).json({ ok:false, message:'Invalid court number or surface' });
+        }
+        const location = await Location.findOneAndUpdate(
+            { slug, active:true, 'courts.number': { $ne:courtNumber } },
+            { $push: { courts: { number:courtNumber, surface, favorite:false } } },
+            { new:true, runValidators:true }
+        );
+        if (!location) return res.status(409).json({ ok:false, message:'Location is inactive, missing or court already exists' });
+        return res.status(201).json(location);
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ ok:false, message:'Error adding court' });
+    }
+};
